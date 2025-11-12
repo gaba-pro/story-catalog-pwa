@@ -2,7 +2,8 @@
 class PushNotificationService {
   constructor() {
     // VAPID public key from Dicoding Story API
-    this.vapidPublicKey = 'BMKnBgKmOGsOWTa19Itu1N3sGvJlayFQlvJ2I1E1FPALfLNt-pBK4NV4RpbJRPqsF4w0dUP_kKzOz_4v_-X9LgE';
+  // VAPID public key sesuai dokumentasi Story API
+  this.vapidPublicKey = 'BCCs2eonMI-6H2ctvFaWg-UYdDv387Vno_bzUzALpB442r2lCnsHmtrx8biyPi_E-1fSGABK_Qs_GlvPoJJqxbk';
     this.isSubscribed = false;
     this.registration = null;
     this.subscription = null;
@@ -145,10 +146,16 @@ class PushNotificationService {
   // Send subscription to server (placeholder for API integration)
   async sendSubscriptionToServer(subscription) {
     try {
-      // In a real implementation, you would send this to your backend
-      // For this demo, we'll just store it locally
-      localStorage.setItem('pushSubscription', JSON.stringify(subscription));
-      console.log('Subscription saved locally');
+      // Kirim subscription ke endpoint sesuai dokumentasi Story API
+      const response = await fetch('https://story-api.dicoding.dev/v1/notifications/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(subscription),
+      });
+      if (!response.ok) {
+        throw new Error('Gagal mendaftarkan endpoint notifikasi ke server');
+      }
+      console.log('Subscription sent to server');
     } catch (error) {
       console.error('Failed to send subscription to server:', error);
     }
