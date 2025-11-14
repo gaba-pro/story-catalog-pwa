@@ -141,27 +141,37 @@ export default class HomePage extends BasePage {
 
   async loadStats() {
     try {
-      // Load statistics without authentication requirement
-      const response = await fetch('https://story-api.dicoding.dev/v1/stories?size=100');
-      const data = await response.json();
-      
-      if (data.error === false && data.listStory) {
-        const stories = data.listStory;
-        const storyCount = stories.length;
-        const uniqueLocations = new Set(
-          stories
-            .filter(story => story.lat && story.lon)
-            .map(story => `${story.lat.toFixed(2)},${story.lon.toFixed(2)}`)
-        ).size;
-
-        this.animateCounter('story-count', storyCount);
-        this.animateCounter('location-count', uniqueLocations);
-      }
+      const response = await ApiService.getStories();
+      const stories = response.list || [];
+      this.updateStats(stories);
     } catch (error) {
-      console.warn('Failed to load stats:', error);
-      // Set fallback values
-      document.getElementById('story-count').textContent = '50+';
-      document.getElementById('location-count').textContent = '25+';
+      if (!navigator.onLine) {
+        // Tampilkan stats kosong dengan style berbeda
+        this.updateStats([]);
+        this.showOfflineStats();
+      }
+    }
+  }
+
+  updateStats(stories) {
+    const storyCount = stories.length;
+    const uniqueLocations = new Set(
+      stories
+        .filter(story => story.lat && story.lon)
+        .map(story => `${story.lat.toFixed(2)},${story.lon.toFixed(2)}`)
+    ).size;
+    this.animateCounter('story-count', storyCount);
+    this.animateCounter('location-count', uniqueLocations);
+  }
+
+  showOfflineStats() {
+    const statsElement = document.querySelector('.stats-section');
+    if (statsElement) {
+      statsElement.innerHTML += `
+        <div class="offline-notice">
+          <small>📶 Data statistik tidak tersedia saat offline</small>
+        </div>
+      `;
     }
   }
 
@@ -171,7 +181,7 @@ export default class HomePage extends BasePage {
 
     let currentValue = 0;
     const increment = Math.ceil(targetValue / 30); // Animate over ~30 frames
-    
+
     const timer = setInterval(() => {
       currentValue += increment;
       if (currentValue >= targetValue) {

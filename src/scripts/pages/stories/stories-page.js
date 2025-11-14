@@ -18,39 +18,19 @@ class StoriesPresenter extends BasePresenter {
 
   async loadStories() {
     try {
-      this.showLoading();
-      
-      // Use sync service to get stories (online/offline aware)
-      let stories = [];
-      if (window.syncService) {
-        stories = await window.syncService.getStories(false);
-      } else {
-        // Fallback to direct API call
-        const response = await ApiService.getStoriesWithLocation();
-        if (response.error === false) {
-          stories = response.listStory || [];
-        }
-      }
-      
-      this.stories = stories;
+      const response = await ApiService.getStories();
+      this.stories = response.list || [];
       this.view.displayStories(this.stories);
-      this.hideLoading();
-      
     } catch (error) {
-      this.hideLoading();
-      
-      // Try to load from IndexedDB if API fails
-      if (window.indexedDBService) {
-        try {
-          const cachedStories = await window.indexedDBService.getAllStories();
-          this.stories = cachedStories;
-          this.view.displayStories(this.stories);
-          this.showSuccess('Data dimuat dari cache offline');
-        } catch (cacheError) {
-          this.showError('Gagal memuat cerita: ' + error.message);
-        }
+      if (!navigator.onLine) {
+        this.stories = [];
+        this.view.displayStories([]);
+        this.showMessage(
+          'Tidak ada koneksi internet. Cerita tidak dapat dimuat.',
+          'warning'
+        );
       } else {
-        this.showError('Terjadi kesalahan: ' + error.message);
+        this.showError('Gagal memuat cerita');
       }
     }
   }
