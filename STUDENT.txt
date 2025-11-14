@@ -1,9 +1,8 @@
-Nama: [Nama Mahasiswa]
-Username Dicoding: [Username]
+Nama: Gabriel Beriman Sigalingging
 
-URL Deployment: https://[username].github.io/story-catalog-pwa/
 
-Note: URL akan diupdate setelah deployment selesai
+URL Deployment: https://gaba-pro.github.io/story-catalog/
+
 
 Fitur PWA yang diimplementasikan:
 1. ✅ Push Notification - dengan VAPID keys, dynamic content, toggle subscription, action navigation

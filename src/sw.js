@@ -3,12 +3,15 @@ const CACHE_NAME = 'story-catalog-v1';
 const STATIC_CACHE = 'story-catalog-static-v1';
 const DYNAMIC_CACHE = 'story-catalog-dynamic-v1';
 
-// Static assets to cache
+// Static assets to cache (pastikan path sesuai subfolder hosting)
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/assets/',
   '/scripts/index.js',
+  '/styles/styles.css',
+  '/manifest.json',
+  '/images/icon-192x192.svg',
+  '/images/icon-512x512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];
@@ -97,64 +100,29 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Push event - handle incoming push notifications
+// Push event - handle incoming push notifications (sesuai instruksi reviewer)
 self.addEventListener('push', (event) => {
-  console.log('Service Worker: Push event received', event);
-  
-  let data = {
-    title: 'Story Catalog',
-    body: 'Ada cerita baru!',
-    icon: '/favicon.png',
-    badge: '/favicon.png',
-    tag: 'story-notification',
-    data: {
-      url: '/#/stories'
+  console.log('Service worker pushing...');
+  async function chainPromise() {
+    let data = { title: 'Notifikasi Baru', options: { body: 'Ada data baru ditambahkan.' } };
+    if (event.data) {
+      try {
+        data = await event.data.json();
+      } catch (e) {
+        // fallback ke default
+      }
     }
-  };
-
-  // Parse push data if available
-  if (event.data) {
-    try {
-      const pushData = event.data.json();
-      data = {
-        title: pushData.title || 'Story Catalog',
-        body: pushData.body || 'Ada cerita baru!',
-        icon: pushData.icon || '/favicon.png',
-        badge: pushData.badge || '/favicon.png',
-        tag: pushData.tag || 'story-notification',
-        data: {
-          url: pushData.url || '/#/stories',
-          storyId: pushData.storyId || null
-        },
-        actions: [
-          {
-            action: 'view',
-            title: 'Lihat Cerita',
-            icon: '/favicon.png'
-          },
-          {
-            action: 'close',
-            title: 'Tutup'
-          }
-        ]
-      };
-    } catch (error) {
-      console.error('Service Worker: Failed to parse push data', error);
-    }
+    await self.registration.showNotification(data.title, {
+      body: data.options?.body || 'Ada data baru ditambahkan.',
+      icon: data.options?.icon || '/favicon.png',
+      badge: data.options?.badge || '/favicon.png',
+      data: data.options?.data || {},
+      tag: data.options?.tag || 'story-notification',
+      vibrate: [200, 100, 200],
+      requireInteraction: true
+    });
   }
-
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: data.icon,
-      badge: data.badge,
-      tag: data.tag,
-      data: data.data,
-      actions: data.actions || [],
-      requireInteraction: true,
-      vibrate: [200, 100, 200]
-    })
-  );
+  event.waitUntil(chainPromise());
 });
 
 // Notification click event - handle user interaction

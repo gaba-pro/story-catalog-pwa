@@ -143,14 +143,18 @@ class PushNotificationService {
     return 'denied';
   }
 
-  // Send subscription to server (placeholder for API integration)
+  // Send subscription to server (API integration sesuai instruksi)
   async sendSubscriptionToServer(subscription) {
     try {
-      // Kirim subscription ke endpoint sesuai dokumentasi Story API
+      // Format sesuai dokumentasi Story API
+      const body = {
+        endpoint: subscription.endpoint,
+        keys: subscription.keys || (subscription.toJSON ? subscription.toJSON().keys : undefined)
+      };
       const response = await fetch('https://story-api.dicoding.dev/v1/notifications/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(subscription),
+        body: JSON.stringify(body),
       });
       if (!response.ok) {
         throw new Error('Gagal mendaftarkan endpoint notifikasi ke server');

@@ -31,6 +31,19 @@ async function initializeServicesLazily() {
   }
 }
 
+// Register Service Worker as soon as possible (PWA & Push Notification requirement)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then((registration) => {
+        console.log('Service Worker registered:', registration);
+      })
+      .catch((error) => {
+        console.error('Service Worker registration failed:', error);
+      });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('DOM Content Loaded - Starting app initialization');
   
