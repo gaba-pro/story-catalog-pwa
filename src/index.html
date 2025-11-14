@@ -12,14 +12,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Story Catalog">
     
-
-  <!-- Icons -->
-  <link rel="icon" type="image/svg+xml" href="/images/icon-192x192.svg" />
-  <link rel="apple-touch-icon" href="/images/icon-192x192.svg" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512x512.png" />
-
-  <!-- Web App Manifest -->
-  <link rel="manifest" href="/manifest.json" />
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
     
     <title>Story Catalog - Aplikasi Katalog Cerita Digital</title>
     
@@ -29,9 +27,86 @@
     <!-- View Transitions API Support -->
     <meta name="view-transition" content="same-origin" />
     
+    <!-- Preload critical resources -->
+    <link rel="preload" href="/scripts/index.js" as="script">
+    <link rel="preload" href="/styles/styles.css" as="style">
+    
     <script type="module" src="/scripts/index.js"></script>
+    
+    <style>
+      /* Basic offline styles */
+      .offline-notification {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #ff9800;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        z-index: 10000;
+      }
+      
+      .loading-indicator {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 9999;
+      }
+      
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #2196F3;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 2s linear infinite;
+        margin: 0 auto 10px;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      .skip-to-content {
+        position: absolute;
+        top: -40px;
+        left: 6px;
+        background: #2196F3;
+        color: white;
+        padding: 8px;
+        text-decoration: none;
+        z-index: 10001;
+        transition: top 0.3s;
+      }
+      
+      .skip-to-content:focus {
+        top: 6px;
+      }
+      
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
   </head>
   <body>
+    <!-- Offline Notification -->
+    <div id="offline-notification" class="offline-notification" aria-live="polite">
+      ⚠️ Anda sedang offline. Beberapa fitur mungkin tidak tersedia.
+    </div>
+    
     <!-- Skip to content link for accessibility -->
     <a href="#main-content" class="skip-to-content" aria-label="Lewati ke konten utama">
       Lewati ke konten utama
@@ -40,7 +115,7 @@
     <!-- Loading indicator -->
     <div id="loading-indicator" class="loading-indicator" aria-hidden="true">
       <div class="spinner"></div>
-      <span>Memuat...</span>
+      <span>Memuat aplikasi...</span>
     </div>
 
     <header role="banner">
@@ -57,7 +132,6 @@
             <li role="none"><a href="#/add-story" role="menuitem" tabindex="0">➕ Tambah Cerita</a></li>
             <li role="none"><a href="#/login" role="menuitem" tabindex="0">🔐 Masuk</a></li>
             <li role="none"><a href="#/register" role="menuitem" tabindex="0">📝 Daftar</a></li>
-            <li role="none"><a href="#/test" role="menuitem" tabindex="0">🔧 Test API</a></li>
             <li role="none"><a href="#/about" role="menuitem" tabindex="0">ℹ️ Tentang</a></li>
           </ul>
         </nav>
@@ -82,5 +156,29 @@
         <p>&copy; 2024 Story Catalog. Aplikasi katalog cerita digital.</p>
       </div>
     </footer>
+
+    <script>
+      // Online/Offline detection
+      window.addEventListener('online', () => {
+        const notification = document.getElementById('offline-notification');
+        if (notification) {
+          notification.style.display = 'none';
+        }
+        console.log('Online');
+      });
+
+      window.addEventListener('offline', () => {
+        const notification = document.getElementById('offline-notification');
+        if (notification) {
+          notification.style.display = 'block';
+        }
+        console.log('Offline');
+      });
+
+      // Initial check
+      if (!navigator.onLine) {
+        window.dispatchEvent(new Event('offline'));
+      }
+    </script>
   </body>
 </html>
